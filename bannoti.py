@@ -69,70 +69,74 @@ def removeFromStartup(Name) -> None:
     system(f'REG DELETE "HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\Run" /v "{Name}" /f')
 
 
-if argv[1] == '--add':
+try:
+    if argv[1] == '--add':
 
-    while True:
-        try:
-            track.add(input("Enter Address (^C to stop) : "))
-        except KeyboardInterrupt:
-            break
+        while True:
+            try:
+                track.add(input("Enter Address (^C to stop) : "))
+            except KeyboardInterrupt:
+                break
 
-elif argv[1] == '--remove':
+    elif argv[1] == '--remove':
 
-    present = track.get_accounts()
+        present = track.get_accounts()
 
-    for i in range(len(present)):
-        print(f"[{i}] {present[i]}")
+        for i in range(len(present)):
+            print(f"[{i}] {present[i]}")
 
-    track.remove(present[int(input('Remove : '))])
+        track.remove(present[int(input('Remove : '))])
 
-elif argv[1] == '--gettracked':
-    print(track.get_accounts())
+    elif argv[1] == '--gettracked':
+        print(track.get_accounts())
 
-elif argv[1] == '--yesstartup':
-    from os import getcwd
-    addToStartup('Bannoti', f"{getcwd()}\\bannoti.exe run")
+    elif argv[1] == '--yesstartup':
+        from os import getcwd
+        addToStartup('Bannoti', f"{getcwd()}\\bannoti.exe run")
 
-elif argv[1] == '--nostartup':
-    removeFromStartup('Bannoti')
+    elif argv[1] == '--nostartup':
+        removeFromStartup('Bannoti')
 
 
-if argv[1] == 'run':
+    if argv[1] == 'run':
 
-    accounts = track.get_accounts()
-    balances = ban.accounts_balances(accounts)
+        accounts = track.get_accounts()
+        balances = ban.accounts_balances(accounts)
 
-    while True:
+        while True:
 
-        try:
+            try:
 
-            for i in range(len(accounts)):
+                for i in range(len(accounts)):
 
-                pending_now = ban.account_balance(accounts[i])['pending']
-                pending_then = balances['balances'][accounts[i]]['pending']
+                    pending_now = ban.account_balance(accounts[i])['pending']
+                    pending_then = balances['balances'][accounts[i]]['pending']
 
-                if ( pending_now != pending_then ):
+                    if ( pending_now != pending_then ):
 
-                    if ( not is_negative(pending_now - pending_then)):
+                        if ( not is_negative(pending_now - pending_then)):
 
-                        print(f'Recieved {str(ban.ban_from_raw(str(pending_now - pending_then)))[0:4]}BAN at account {Fore.YELLOW}{accounts[i][0:7]}{Style.RESET_ALL}{accounts[i][7:61]}{Fore.GREEN}{accounts[i][60:65]}{Style.RESET_ALL}')
+                            print(f'Recieved {str(ban.ban_from_raw(str(pending_now - pending_then)))[0:4]}BAN at account {Fore.YELLOW}{accounts[i][0:7]}{Style.RESET_ALL}{accounts[i][7:61]}{Fore.GREEN}{accounts[i][60:65]}{Style.RESET_ALL}')
 
-                        if (getOS() == 'Windows'):
-                            exec(r'assets\notify.exe ' + f'"Recieved {str(ban.ban_from_raw(str(pending_now - pending_then)))[0:4]}BAN" "at account {accounts[i]}"')
-                        else:
-                            exec(f'assets/notify "Recieved {str(ban.ban_from_raw(str(pending_now - pending_then)))[0:4]}BAN" "at account {accounts[i]}"')
+                            if (getOS() == 'Windows'):
+                                exec(r'assets\notify.exe ' + f'"Recieved {str(ban.ban_from_raw(str(pending_now - pending_then)))[0:4]}BAN" "at account {accounts[i]}"')
+                            else:
+                                exec(f'assets/notify "Recieved {str(ban.ban_from_raw(str(pending_now - pending_then)))[0:4]}BAN" "at account {accounts[i]}"')
 
-                    balances['balances'][accounts[i]]['pending'] = pending_now
+                        balances['balances'][accounts[i]]['pending'] = pending_now
 
-            sleep(5)
-
-        except requests.exceptions.ConnectionError:
-            print(f"{Fore.RED}Internet connection lost.. {Style.RESET_ALL}", end="")
-            while True:
                 sleep(5)
-                try:
-                    requests.get('https://google.com')
-                    break
-                except:
-                    pass
-            print(f"{Fore.GREEN} Restored {Style.RESET_ALL}")
+
+            except requests.exceptions.ConnectionError:
+                print(f"{Fore.RED}Internet connection lost.. {Style.RESET_ALL}", end="")
+                while True:
+                    sleep(5)
+                    try:
+                        requests.get('https://google.com')
+                        break
+                    except Exception:
+                        pass
+                print(f"{Fore.GREEN} Restored {Style.RESET_ALL}")
+except KeyboardInterrupt:
+    print("\nExiting...")
+    die(0)
